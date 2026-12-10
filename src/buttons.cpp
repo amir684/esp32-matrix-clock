@@ -4,7 +4,7 @@
 
 namespace btn {
 
-static const uint8_t PINS[3] = {PIN_BTN1, PIN_BTN2, PIN_BTN3};
+static uint8_t PINS[3] = {PIN_BTN1, PIN_BTN2, PIN_BTN3};
 static const uint32_t DEBOUNCE_MS = 30, LONG_MS = 700;
 
 struct State {
@@ -16,7 +16,10 @@ struct State {
 };
 static State st[3];
 
-void begin() {
+void begin(uint8_t pin1, uint8_t pin2, uint8_t pin3) {
+  PINS[0] = pin1;
+  PINS[1] = pin2;
+  PINS[2] = pin3;
   // Pull-down so an unplugged module reads as "not touched"
   for (uint8_t p : PINS) pinMode(p, INPUT_PULLDOWN);
 }

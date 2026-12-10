@@ -57,6 +57,11 @@ struct Settings {
   uint8_t colorOrder = 0;  // 0 GRB (WS2812B), 1 RGB, 2 BRG, 3 RBG, 4 GBR, 5 BGR
   uint16_t maxMilliamps = 2000; // power supply limit, 0 = no limit
 
+  // ---- Pins (take effect after a restart) ----
+  uint8_t pinLed = PIN_LED;
+  uint8_t pinBtn1 = PIN_BTN1, pinBtn2 = PIN_BTN2, pinBtn3 = PIN_BTN3;
+  uint8_t pinSda = PIN_SDA, pinScl = PIN_SCL;
+
   // ---- Clock ----
   uint8_t face = FACE_BIG;
   bool hour24 = true;
@@ -134,3 +139,6 @@ struct Settings {
 };
 
 extern Settings settings;
+
+// True when the pins in the settings differ from the ones the clock started with (main.cpp)
+bool pinsPending();

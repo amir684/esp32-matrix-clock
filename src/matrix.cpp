@@ -43,7 +43,7 @@ CRGB Paint::at(int x, int y) const {
 
 // ---------------- Wiring ----------------
 
-void begin() {
+void begin(int pin) {
   for (int v = 0; v < 256; v++) {
     uint32_t bits = 0;
     for (int b = 7; b >= 0; b--) bits = (bits << 4) | ((v & (1 << b)) ? 0b1100 : 0b1000);
@@ -56,7 +56,7 @@ void begin() {
   spi = spiStartBus(VSPI, 0, SPI_MODE0, SPI_MSBFIRST);
   if (spi) {
     spiSetClockDiv(spi, spiFrequencyToClockDiv(spi, 3200000));
-    spiAttachMOSI(spi, PIN_LED);
+    spiAttachMOSI(spi, pin);
   }
   if (!spi || !wire) Serial.println("LED output could not be started");
 }

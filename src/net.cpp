@@ -163,7 +163,7 @@ static void handleNotFound() {
 // ---------------- Life cycle ----------------
 
 void begin() {
-  if (rtc::begin()) readRtc();
+  if (rtc::begin(settings.pinSda, settings.pinScl)) readRtc();
   else Serial.println("DS3231 not found");
   if (!bme::begin()) Serial.println("no BME280");
   sntp_set_time_sync_notification_cb(onNtpSync);
@@ -214,7 +214,11 @@ void loop() {
 
   if (connected) offlineSince = 0;
   else if (!offlineSince) offlineSince = millis() | 1;
-  if (!connected && !ap && settings.wifiSsid[0] && millis() - offlineSince > OFFLINE_GRACE_MS) startAccessPoint();
+  if (!connected && !ap && settings.wifiSsid[0] && millis() - offlineSince > OFFLINE_GRACE_MS) {
+    startAccessPoint();
+    String n = String("אין רשת · ") + settings.name + "  סיסמה " + settings.apPassword() + "  " + WiFi.softAPIP().toString();
+    ui::notice(n.c_str(), CRGB(255, 140, 0), 0);
+  }
 
   // Keep trying the home network, but not while someone uses the setup page: scanning cuts them off
   static uint32_t lastRetry = 0;

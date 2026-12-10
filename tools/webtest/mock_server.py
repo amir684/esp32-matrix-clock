@@ -29,7 +29,7 @@ S = {"width": 64, "tileW": 32, "corner": 0, "columns": True, "serpentine": True,
      "nightTicker": False, "nightOff": False, "effect": 0, "effectSeconds": 20, "partyBrightness": 160,
      "partySpeed": 5, "partyClock": 1, "partyMinutes": 0, "partyText": "PARTY!", "btnActiveLow": False,
      "wifiMode": 0, "wifiSsid": "", "hostname": "matrixclock", "tz": "IST-2IDT,M3.4.4/26,M10.5.0",
-     "ntpServer": "pool.ntp.org", "bleOn": True, "hasWifiPass": False, "bmeOffset": 0, "hasApPass": False, "stickerPass": "D2ZDN93GBX"}
+     "ntpServer": "pool.ntp.org", "bleOn": True, "hasWifiPass": False, "bmeOffset": 0, "pinLed": 27, "pinBtn1": 32, "pinBtn2": 33, "pinBtn3": 25, "pinSda": 21, "pinScl": 22, "hasApPass": False, "stickerPass": "D2ZDN93GBX"}
 ST = {"epoch": 1795005296, "timeValid": True, "time": "14:34:56", "hebDate": "ח' כסלו תשפ\"ז", "weekday": "רביעי",
       "gregDate": "18.11.2026", "temp": 23.5, "humidity": 47, "pressure": 1012.6, "sensor": "BME280", "ticker": ["יום רביעי", "ח' כסלו תשפ\"ז", "פרשת ויצא"], "rtc": True,
       "ntp": False, "mode": "clock", "effectNow": 0, "power": True, "night": False, "bright": 60, "wifi": False,

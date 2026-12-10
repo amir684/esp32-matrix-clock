@@ -24,7 +24,7 @@ struct Paint {
   }
 };
 
-void begin();
+void begin(int pin = PIN_LED); // the LED data pin
 // Wiring, see Settings. Rebuilds the mapping table; cheap.
 void configure(int width, int tileW, int corner, bool columns, bool serpentine, bool chainRtl, bool altRotated,
                bool mirrorX, bool flipY, int colorOrder, int maxMilliamps);

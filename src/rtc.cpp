@@ -30,8 +30,8 @@ static bool writeReg(uint8_t reg, uint8_t v) {
   return Wire.endTransmission() == 0;
 }
 
-bool begin() {
-  Wire.begin(PIN_SDA, PIN_SCL, 100000);
+bool begin(int sda, int scl) {
+  Wire.begin(sda, scl, 100000);
   Wire.beginTransmission(ADDR);
   found = Wire.endTransmission() == 0;
   if (found) {

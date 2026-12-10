@@ -17,6 +17,17 @@ template <typename T> static T clampTo(T v, T lo, T hi) { return v < lo ? lo : (
 
 // ---- small helpers so every field is listed once per direction ----
 
+// Pins offered for the wiring. Left out: 6-11 (the flash chip), 1 and 3 (USB serial), and the boot
+// strapping pins 0, 2, 5, 12 and 15 (a module pulling them can stop the board from starting).
+// 34, 35, 36 and 39 are inputs only, without internal pull resistors: buttons only.
+static bool pinOut(int p) {
+  static const uint8_t OK[] = {4, 13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33};
+  for (uint8_t q : OK)
+    if (q == p) return true;
+  return false;
+}
+static bool pinIn(int p) { return pinOut(p) || p == 34 || p == 35 || p == 36 || p == 39; }
+
 // strlcpy may cut a Hebrew letter in half when the text is longer than the field: drop the broken tail
 static void trimUtf8(char *s) {
   size_t n = strlen(s), k = n;
@@ -71,6 +82,12 @@ void Settings::toJson(JsonDocument &doc, bool withSecrets) const {
   doc["flipY"] = flipY;
   doc["colorOrder"] = colorOrder;
   doc["maxMilliamps"] = maxMilliamps;
+  doc["pinLed"] = pinLed;
+  doc["pinBtn1"] = pinBtn1;
+  doc["pinBtn2"] = pinBtn2;
+  doc["pinBtn3"] = pinBtn3;
+  doc["pinSda"] = pinSda;
+  doc["pinScl"] = pinScl;
 
   doc["face"] = face;
   doc["hour24"] = hour24;
@@ -156,6 +173,18 @@ void Settings::fromJson(const JsonDocument &d) {
   getNum<uint8_t>(d, "colorOrder", colorOrder, 0, 5);
   getNum<uint16_t>(d, "maxMilliamps", maxMilliamps, 0, 40000);
   if (maxMilliamps && maxMilliamps < 300) maxMilliamps = 300;
+
+  // Pins: taken only all together, when every one is allowed for its job and no two are the same
+  uint8_t pins[6] = {pinLed, pinBtn1, pinBtn2, pinBtn3, pinSda, pinScl};
+  static const char *const PIN_KEYS[6] = {"pinLed", "pinBtn1", "pinBtn2", "pinBtn3", "pinSda", "pinScl"};
+  for (int i = 0; i < 6; i++) getNum<uint8_t>(d, PIN_KEYS[i], pins[i], 0, 39);
+  bool pinsOk = pinOut(pins[0]) && pinIn(pins[1]) && pinIn(pins[2]) && pinIn(pins[3]) && pinOut(pins[4]) && pinOut(pins[5]);
+  for (int i = 0; i < 6; i++)
+    for (int j = i + 1; j < 6; j++)
+      if (pins[i] == pins[j]) pinsOk = false;
+  if (pinsOk) {
+    pinLed = pins[0], pinBtn1 = pins[1], pinBtn2 = pins[2], pinBtn3 = pins[3], pinSda = pins[4], pinScl = pins[5];
+  }
 
   getNum<uint8_t>(d, "face", face, 0, FACE_INFO);
   getBool(d, "hour24", hour24);

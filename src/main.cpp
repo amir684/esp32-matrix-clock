@@ -13,6 +13,17 @@
 
 static const uint32_t FRAME_MS = 20;
 
+static uint8_t bootPins[6]; // the pins this start runs with; changed ones wait for a restart
+static void pinList(uint8_t *p) {
+  p[0] = settings.pinLed, p[1] = settings.pinBtn1, p[2] = settings.pinBtn2, p[3] = settings.pinBtn3;
+  p[4] = settings.pinSda, p[5] = settings.pinScl;
+}
+bool pinsPending() {
+  uint8_t now[6];
+  pinList(now);
+  return memcmp(now, bootPins, sizeof now) != 0;
+}
+
 void applyHardware() {
   mx::configure(settings.width, settings.tileW, settings.corner, settings.columns, settings.serpentine,
                 settings.chainRtl, settings.altRotated, settings.mirrorX, settings.flipY, settings.colorOrder,
@@ -62,9 +73,10 @@ void setup() {
   settings.defaults();
   settings.load();
 
-  mx::begin();
+  pinList(bootPins);
+  mx::begin(settings.pinLed);
   applyHardware();
-  btn::begin();
+  btn::begin(settings.pinBtn1, settings.pinBtn2, settings.pinBtn3);
   ui::begin();
   net::begin();
   if (settings.bleOn) ble::begin();

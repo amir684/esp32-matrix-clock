@@ -425,6 +425,19 @@ function select(key, label, hint, options, num = true) {
   deps.push(() => s.value = typeof S[key] === "boolean" ? (S[key] ? 1 : 0) : S[key]);
   return row(label, hint, s);
 }
+// GPIO choices: the same safe lists as src/settings.cpp
+const PINS_OUT = [4, 13, 14, 16, 17, 18, 19, 21, 22, 23, 25, 26, 27, 32, 33];
+const PINS_IN = PINS_OUT.concat([34, 35, 36, 39]);
+const PIN_KEYS = ["pinLed", "pinBtn1", "pinBtn2", "pinBtn3", "pinSda", "pinScl"];
+function pinSel(key, label, pins) {
+  const s = h("select", { class: "ltr", onchange: () => {
+    const v = +s.value, other = PIN_KEYS.find(k => k !== key && S[k] === v);
+    if (other) { s.value = S[key]; return toast("GPIO" + v + " כבר בשימוש", true); }
+    save({ [key]: v });
+  } }, pins.map(p => h("option", { value: p }, "GPIO" + p)));
+  deps.push(() => s.value = S[key]);
+  return row(label, null, s);
+}
 function range(key, label, hint, min, max, step, fmt) {
   const out = h("span", { class: "hint", style: "min-width:44px" });
   const i = h("input", { type: "range", min, max, step });
@@ -763,6 +776,17 @@ tab("matrix", "מטריצה", () => {
         h("li", {}, "בדיקת שרשור: הלדים נדלקים אחד אחרי השני לפי סדר החיווט, בלי שום מיפוי. הלד הראשון נשאר אדום. ראו מאיזו פינה מתחילים, אם הנקודה רצה לאורך עמודה או שורה, ואם היא חוזרת בזיגזג. סמנו בהתאם למעלה."),
         h("li", {}, "בדיקת מיפוי: צריך לראות אדום למעלה משמאל, ירוק למעלה מימין, כחול למטה משמאל וצהוב למטה מימין. נקודה לבנה רצה משמאל לימין בשורה העליונה, והמספר 123 קריא. אם התמונה הפוכה – השתמשו בהיפוכים."),
         h("li", {}, "בדיקת צבעים: אדום, ירוק, כחול ולבן. אם הצבעים מתחלפים – שנו את סדר הצבעים."))),
+    card("פינים", "לאילו פינים של ה-ESP32 מחוברים המטריצה, הלחצנים וה-I2C (DS3231 ו-BME280). מופיעים רק פינים בטוחים. פינים 34–39 הם כניסה בלבד, בלי נגד פנימי, ולכן מוצעים רק ללחצנים. השינוי נכנס לתוקף אחרי הפעלה מחדש.",
+      pinSel("pinLed", "DIN של המטריצה", PINS_OUT),
+      pinSel("pinBtn1", "לחצן 1", PINS_IN),
+      pinSel("pinBtn2", "לחצן 2", PINS_IN),
+      pinSel("pinBtn3", "לחצן 3", PINS_IN),
+      pinSel("pinSda", "SDA", PINS_OUT),
+      pinSel("pinScl", "SCL", PINS_OUT),
+      showWhen(row("⚠ הפינים שונו", "הם ייכנסו לתוקף אחרי הפעלה מחדש",
+        h("button", { class: "btn main", onclick: () => { act("reboot"); toast("מפעיל מחדש…"); } }, "הפעל מחדש")), () => !!ST.pinsPending),
+      row("", null, h("button", { class: "btn", onclick: () => save({ pinLed: 27, pinBtn1: 32, pinBtn2: 33, pinBtn3: 25, pinSda: 21, pinScl: 22 }) }, "החזר לברירת המחדל")),
+    ),
     card("חשמל", "הגבלת הזרם מורידה את הבהירות אוטומטית כשהתצוגה מבקשת יותר ממה שהספק נותן.",
       number("maxMilliamps", "זרם מקסימלי", "לפי ספק הכוח, עם מרווח ביטחון. 0 = ללא הגבלה.", 0, 40000, 100, "mA"),
       h("div", { class: "row" }, amps),

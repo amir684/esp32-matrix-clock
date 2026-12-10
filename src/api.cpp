@@ -75,6 +75,7 @@ static Response status() {
     info::statusJson(doc);
   }
   doc["rtc"] = rtc::present();
+  doc["pinsPending"] = pinsPending();
   doc["sensor"] = bme::model(); // "" = temperature from the DS3231
   doc["ntp"] = net::ntpSynced();
   doc["mode"] = ui::mode() == ui::PARTY ? "party" : ui::mode() == ui::GAME ? "game" : "clock";
@@ -168,7 +169,11 @@ static Response action(const String &body) {
   } else if (a == "notice") ui::notice(doc["text"] | "", CRGB::Black, 6000);
   else if (a == "reboot") restart = true;
   else if (a == "factory") {
+    // The pins describe how this clock is wired, not a preference: they survive the reset
+    Settings keep = settings;
     settings.defaults();
+    settings.pinLed = keep.pinLed, settings.pinBtn1 = keep.pinBtn1, settings.pinBtn2 = keep.pinBtn2;
+    settings.pinBtn3 = keep.pinBtn3, settings.pinSda = keep.pinSda, settings.pinScl = keep.pinScl;
     settings.save();
     game::resetAll();
     restart = true;

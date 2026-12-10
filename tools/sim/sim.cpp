@@ -29,7 +29,7 @@ void Settings::defaults() {
 
 // ---- stand-ins for the hardware modules ----
 namespace rtc {
-bool begin() { return true; }
+bool begin(int, int) { return true; }
 bool present() { return true; }
 bool read(time_t &) { return false; }
 bool write(time_t) { return true; }
